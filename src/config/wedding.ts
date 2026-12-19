@@ -1,39 +1,38 @@
 /**
- * Divya & Saurabh — Royal Indian Wedding Invitation Configuration
- * Extracted accurately from client invitation references & video assets.
+ * Sree Madhav & Sai Manvitha — Royal Indian Wedding Invitation Configuration
  */
 
 export const weddingData = {
   // Couple Details
-  bride: "Divya",
-  groom: "Saurabh",
-  brideFull: "Divya Arora",
-  groomFull: "Saurabh Banga",
+  bride: "Sai Manvitha",
+  groom: "Sree Madhav",
+  brideFull: "Sai Manvitha Nimmagadda",
+  groomFull: "Sree Madhav Boyapati",
   
   // Parents & Family
-  brideParents: "Mrs. Sangeeta Arora & Mr. Hirdesh Arora",
-  brideGrandparents: "Late Smt. Amritbai & Late Shri Ramdhan",
-  groomParents: "Smt. Kamal Banga & Late Shri Krishan Kumar Banga",
+  brideParents: "Late Ajay Babu Nimmagadda & Smt. Kavitha",
+  brideGrandparents: "",
+  groomParents: "Sri Kishore Babu Boyapati & Smt. Sasi Rekha",
   
-  // Main Wedding Ceremony Date & Time (for Countdown)
-  weddingDate: "2026-12-11T19:00:00+05:30",
-  displayWeddingDate: "Friday, 11th December 2026",
-  weddingTime: "7:00 PM Onwards Followed by Dinner",
+  // Main Wedding Ceremony Date & Time (for Countdown — Muhurtham 24th Feb 2027, 11:40 AM CST)
+  weddingDate: "2027-02-24T11:40:00-06:00",
+  displayWeddingDate: "Tuesday, 24th February 2027",
+  weddingTime: "11:40 AM Onwards • Breakfast & Lunch Follows",
   
   // Main Wedding Venue
-  mainVenue: "Imperial Garden by Tivoli",
-  mainAddress: "GT Karnal Road, Alipur Village, New Delhi – 110036",
-  mainMapUrl: "https://maps.app.goo.gl/hnb9zjWbb91PFhCK6",
+  mainVenue: "The Bliss Signature Hall",
+  mainAddress: "4381 US-377, Aubrey, TX 76227",
+  mainMapUrl: "https://www.google.com/maps/search/?api=1&query=The+Bliss+Signature+Hall+4381+US-377+Aubrey+TX+76227",
 
   // Background Music
   musicUrl: "/music.mp3",
 
-  // All Sequential Wedding Events (matching 2-vid through 6-vid)
+  // All Sequential Wedding Events (2v through 5v)
   events: [
     {
       id: "sukhmani",
       videoIndex: 2,
-      videoSrc: "/2-vid.mp4",
+      videoSrc: "/2v.mp4",
       title: "Sukhmani Sahib Path",
       date: "Sunday, 6th December 2026",
       shortDate: "6th December 2026",
@@ -47,7 +46,7 @@ export const weddingData = {
     {
       id: "sagan",
       videoIndex: 3,
-      videoSrc: "/3-vid.mp4",
+      videoSrc: "/3v.mp4",
       title: "Sagan Ceremony",
       date: "Wednesday, 9th December 2026",
       shortDate: "9th December 2026",
@@ -61,7 +60,7 @@ export const weddingData = {
     {
       id: "cocktail",
       videoIndex: 4,
-      videoSrc: "/4-vid.mp4",
+      videoSrc: "/4v.mp4",
       title: "Cocktail & Mehndi",
       date: "Thursday, 10th December 2026",
       shortDate: "10th December 2026",
@@ -75,7 +74,7 @@ export const weddingData = {
     {
       id: "haldi",
       videoIndex: 5,
-      videoSrc: "/5-vid.mp4",
+      videoSrc: "/5v.mp4",
       title: "Haldi & Chooda Ceremony",
       date: "Friday, 11th December 2026",
       shortDate: "11th December 2026",
@@ -86,26 +85,12 @@ export const weddingData = {
       mapUrl: "https://maps.app.goo.gl/6cShUkH8pry7p7ou7?g_st=ac",
       badgeColor: "from-yellow-400/20 to-amber-500/30",
     },
-    {
-      id: "wedding",
-      videoIndex: 6,
-      videoSrc: "/6-vid.mp4",
-      title: "Wedding Ceremony",
-      date: "Friday, 11th December 2026",
-      shortDate: "11th December 2026",
-      time: "7:00 PM Onwards",
-      note: "Followed by Dinner",
-      venueName: "Imperial Garden by Tivoli",
-      venueAddress: "GT Karnal Road, Alipur Village, New Delhi – 110036",
-      mapUrl: "https://maps.app.goo.gl/hnb9zjWbb91PFhCK6",
-      badgeColor: "from-rose-600/20 to-red-800/30",
-    },
   ],
 
-  // Blessings & RSVP (matching 7-vid)
+  // Blessings & RSVP (retained for config compatibility; 7-vid is ignored)
   closing: {
     videoIndex: 7,
-    videoSrc: "/7-vid.mp4",
+    videoSrc: "",
     nieceMessage: "My Bua's big day! Come celebrate with us!",
     nieceAuthor: "Presha",
     rsvpSide: "Dadke & Nanke",
@@ -127,18 +112,18 @@ export const weddingData = {
 /** Navigation anchors */
 export const navSections = [
   { id: "home", label: "Opening" },
+  { id: "sukhmani", label: "Event 2" },
+  { id: "sagan", label: "Event 3" },
   { id: "countdown", label: "Countdown" },
-  { id: "wedding", label: "Wedding" },
-  { id: "rsvp", label: "RSVP" },
+  { id: "cocktail", label: "Event 4" },
+  { id: "haldi", label: "Event 5" },
 ];
 
-/** Backward compatibility references */
+/** Video clip references (1v through 5v) */
 export const clips = {
-  one: { src: "/1-vid.mp4", poster: "" },
-  two: { src: "/2-vid.mp4", poster: "" },
-  three: { src: "/3-vid.mp4", poster: "" },
-  four: { src: "/4-vid.mp4", poster: "" },
-  five: { src: "/5-vid.mp4", poster: "" },
-  six: { src: "/6-vid.mp4", poster: "" },
-  seven: { src: "/7-vid.mp4", poster: "" },
+  one: { src: "/1v.mp4", poster: "" },
+  two: { src: "/2v.mp4", poster: "" },
+  three: { src: "/3v.mp4", poster: "" },
+  four: { src: "/4v.mp4", poster: "" },
+  five: { src: "/5v.mp4", poster: "" },
 };

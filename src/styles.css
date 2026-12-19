@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Bhunesh & Sonali — luxury Indian wedding invitation design system.
+ * Sree Madhav & Sai Manvitha — luxury Indian wedding invitation design system.
  * All colors are oklch semantic tokens. Never hardcode colors in components.
  */
 
@@ -79,7 +79,7 @@
   /* #54284F */
   --ink: oklch(0.29 0.045 330);
 
-  --background: var(--ivory);
+  --background: #F9F7DE;
   --foreground: var(--ink);
   --card: var(--softwhite);
   --card-foreground: var(--ink);

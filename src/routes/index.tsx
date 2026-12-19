@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { SectionOneIntro } from "@/components/sections/SectionOneIntro";
 import { WeddingEventVideoSection } from "@/components/wedding-invitation/WeddingEventVideoSection";
 import { SectionWeddingCountdown } from "@/components/wedding-invitation/SectionWeddingCountdown";
-import { SectionClosingRSVP } from "@/components/wedding-invitation/SectionClosingRSVP";
+import { GuestRSVPForm } from "@/components/wedding-invitation/GuestRSVPForm";
 import { BackgroundMusic } from "@/components/wedding-invitation/BackgroundMusic";
 import { RosePetalsShower } from "@/components/wedding-invitation/RosePetalsShower";
 import { Navigation } from "@/components/Navigation";
@@ -73,47 +73,62 @@ function Index() {
     setHasFinishedIntro(true);
   };
 
-  const weddingEvent = weddingData.events.find((e) => e.id === "wedding") || weddingData.events[weddingData.events.length - 1];
-
   return (
-    <div className="relative w-full bg-[#0a0205] font-body text-[#f5ebd7] overflow-x-clip selection:bg-[#d4af37]/30 selection:text-white">
+    <div className="relative w-full bg-[#F9F7DE] font-body text-[#3b2314] overflow-x-clip selection:bg-[#d4af37]/30 selection:text-[#3b2314]">
       {/* Background Music Player & Floating Music Controller (plays music.mp3 after tap, loops continuously) */}
       <BackgroundMusic hasStarted={hasStartedIntro} />
 
       {/* Rose Petals Showering Gracefully Across Entire Website — subtle, elegant quantity */}
       <RosePetalsShower active={hasFinishedIntro} count={16} />
 
-      {/* Floating Section Navigation (removed on 1-vid, visible only after scrolling into celebration events) */}
+      {/* Floating Section Navigation (removed on 1v, visible only after scrolling into celebration events) */}
       <Navigation hasFinishedIntro={hasFinishedIntro} />
 
       <main className="w-full flex flex-col">
-        {/* 1. Website Opening – 1-vid with "Tap to Open Invitation" (strictly muted, plays once, never disappears, with Scroll Down prompt) */}
+        {/* 1. Website Opening – 1v with "Tap to Open" (strictly muted, plays once, unlocks scroll on finish) */}
         <SectionOneIntro
           onOpen={() => setHasStartedIntro(true)}
           onFinish={handleVideoOneFinish}
         />
 
-        {/* 2. Wedding Countdown Section with Royal Gold Scratch Card & Party Blast */}
+        {/* 2. Event Videos 2v & 3v */}
+        {weddingData.events.slice(0, 2).map((event) => (
+          <WeddingEventVideoSection
+            key={event.id}
+            id={event.id}
+            videoSrc={event.videoSrc}
+            title={event.title}
+            date={event.date}
+            time={event.time}
+            venueName={event.venueName}
+            venueAddress={event.venueAddress}
+            mapUrl={event.mapUrl}
+            note={event.note}
+            badgeColor={event.badgeColor}
+          />
+        ))}
+
+        {/* 3. Wedding Countdown with Scratch Card & Blast Animation (between 3v and 4v) */}
         <SectionWeddingCountdown />
 
-        {/* 3. Main Wedding Ceremony – 6-vid with Map Button (strictly muted, plays once) */}
-        {weddingEvent && (
+        {/* 4. Event Videos 4v & 5v (5v includes interactive Guest RSVP Form; 6-vid and 7-vid ignored) */}
+        {weddingData.events.slice(2).map((event) => (
           <WeddingEventVideoSection
-            id={weddingEvent.id}
-            videoSrc={weddingEvent.videoSrc}
-            title={weddingEvent.title}
-            date={weddingEvent.date}
-            time={weddingEvent.time}
-            venueName={weddingEvent.venueName}
-            venueAddress={weddingEvent.venueAddress}
-            mapUrl={weddingEvent.mapUrl}
-            note={weddingEvent.note}
-            badgeColor={weddingEvent.badgeColor}
-          />
-        )}
-
-        {/* 4. Closing Section – 7-vid: Presha's Blessing, Dadke & Nanke RSVP, Call & WhatsApp (strictly muted, plays once) */}
-        <SectionClosingRSVP />
+            key={event.id}
+            id={event.id}
+            videoSrc={event.videoSrc}
+            title={event.title}
+            date={event.date}
+            time={event.time}
+            venueName={event.venueName}
+            venueAddress={event.venueAddress}
+            mapUrl={event.mapUrl}
+            note={event.note}
+            badgeColor={event.badgeColor}
+          >
+            {event.videoIndex === 5 ? <GuestRSVPForm /> : null}
+          </WeddingEventVideoSection>
+        ))}
       </main>
     </div>
   );

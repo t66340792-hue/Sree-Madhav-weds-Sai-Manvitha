@@ -1,6 +1,6 @@
 -- ====================================================================
--- SUPABASE POSTGRESQL SCHEMA FOR BIRTHDAY RSVP SYSTEM
--- The Bossman Laxman's Big 50 Bash
+-- SUPABASE POSTGRESQL SCHEMA FOR WEDDING RSVP SYSTEM
+-- Sree Madhav & Sai Manvitha Wedding
 -- ====================================================================
 
 -- 1. Create the rsvps table
@@ -36,9 +36,3 @@ ON public.rsvps FOR ALL
 TO service_role
 USING (true)
 WITH CHECK (true);
-
--- Allow anon key to read responses if needed (or keep private for admin only via service role)
-CREATE POLICY "Allow anon read for stats"
-ON public.rsvps FOR SELECT
-TO anon
-USING (true);

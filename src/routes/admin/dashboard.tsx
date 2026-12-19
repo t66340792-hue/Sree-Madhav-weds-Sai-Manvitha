@@ -56,7 +56,7 @@ function AdminDashboardPage() {
     const savedUser = localStorage.getItem("bossman_admin_username");
 
     if (!savedToken) {
-      navigate({ to: "/admin/login" });
+      navigate({ to: "/" });
       return;
     }
 
@@ -72,7 +72,7 @@ function AdminDashboardPage() {
       const auth = await verifyAdmin({ data: activeToken });
       if (!auth.authenticated) {
         localStorage.removeItem("bossman_admin_token");
-        navigate({ to: "/admin/login" });
+        navigate({ to: "/" });
         return;
       }
 
@@ -82,7 +82,7 @@ function AdminDashboardPage() {
         setStats(res.stats || { total: 0, accepting: 0, declining: 0, totalConfirmedAttendees: 0 });
       } else {
         localStorage.removeItem("bossman_admin_token");
-        navigate({ to: "/admin/login" });
+        navigate({ to: "/" });
       }
     } catch (err) {
       console.error("Dashboard load error:", err);
@@ -95,7 +95,7 @@ function AdminDashboardPage() {
   const handleLogout = () => {
     localStorage.removeItem("bossman_admin_token");
     localStorage.removeItem("bossman_admin_username");
-    navigate({ to: "/admin/login" });
+    navigate({ to: "/admin@12" });
   };
 
   const handleDelete = async (id: string) => {
@@ -181,7 +181,7 @@ function AdminDashboardPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.setAttribute("href", url);
-    link.setAttribute("download", `bossman-laxman-50-rsvps-${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `sree-madhav-sai-manvitha-rsvps-${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -200,12 +200,12 @@ function AdminDashboardPage() {
       {/* ── Top Bar ──────────────────────────────────────────────────────── */}
       <header className="w-full bg-[#1c0d05] border-b border-[#d4a33c]/30 py-4 px-4 sm:px-8 flex items-center justify-between shadow-xl sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#3d200f] border border-[#d4a33c] text-[#ffd700] flex items-center justify-center font-bold font-display">
-            50
+          <div className="w-10 h-10 rounded-full bg-[#8B1E2B] border border-[#d4a33c] text-[#ffd700] flex items-center justify-center font-bold font-display text-xs">
+            S&amp;M
           </div>
           <div>
             <h1 className="font-display text-lg sm:text-xl font-bold text-white tracking-wide">
-              The Bossman Laxman's Big 50 Bash
+              Sree Madhav &amp; Sai Manvitha
             </h1>
             <p className="text-xs text-[#e8c07d]/70 uppercase tracking-widest">
               RSVP Management Portal • {adminUser}

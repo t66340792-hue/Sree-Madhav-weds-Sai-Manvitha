@@ -21,18 +21,11 @@ export interface RSVPStats {
   totalConfirmedAttendees: number;
 }
 
-// ── Fallback Supabase Configuration for Serverless / Cloudflare ─────────────
-const DEFAULT_SUPABASE_URL = "https://hygzzcwussugextmmetw.supabase.co";
-const DEFAULT_SERVICE_ROLE_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Z3p6Y3d1c3N1Z2V4dG1tZXR3Iiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc5MzIwNDk5NSwiZXhwIjoyMTA4NzgwOTk1fQ.p7hkA2hy_7m3rz8iMOeu9PCOKFZIboQvE-3OiYjgV7Q";
-const DEFAULT_ANON_KEY =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh5Z3p6Y3d1c3N1Z2V4dG1tZXR3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDQ5OTUsImV4cCI6MjEwODc4MDk5NX0.AbNoQYeaK0YXmhE22Vw3cWUi4__8QeqcEafkeFKvX58";
-
 export function getDbClient(): SupabaseClient | null {
   let rawUrl =
     process.env["SUPABASE_URL"] ||
     process.env["VITE_SUPABASE_URL"] ||
-    DEFAULT_SUPABASE_URL;
+    "";
 
   if (rawUrl.endsWith("/rest/v1/") || rawUrl.endsWith("/rest/v1")) {
     rawUrl = rawUrl.replace(/\/rest\/v1\/?$/, "");
@@ -43,8 +36,7 @@ export function getDbClient(): SupabaseClient | null {
     process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
     process.env["SUPABASE_ANON_KEY"] ||
     process.env["VITE_SUPABASE_ANON_KEY"] ||
-    DEFAULT_SERVICE_ROLE_KEY ||
-    DEFAULT_ANON_KEY;
+    "";
 
   if (!rawUrl || !key) return null;
 

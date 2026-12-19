@@ -94,7 +94,7 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
   return (
     <section
       id="home"
-      className="relative w-full h-[100svh] min-h-[100svh] bg-[#0d0407] flex items-center justify-center select-none overflow-hidden"
+      className="relative w-full h-[100svh] min-h-[100svh] bg-[#F9F7DE] flex items-center justify-center select-none overflow-hidden"
       style={{ overflowAnchor: "none" }}
     >
       {/* Edge-to-edge mobile container: fills mobile screen maintaining original aspect ratio */}
@@ -120,7 +120,7 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
           {/* Tap to Open Button in Warm Sandstone with Rose Petal Pink Letters */}
           <button
             onClick={handleOpenInvitation}
-            className="group relative w-auto py-3.5 sm:py-4 px-8 sm:px-10 rounded-full border-[1.5px] border-[#fff5db] shadow-[0_12px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.4)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer select-none"
+            className="group relative mt-24 sm:mt-28 w-auto py-3.5 sm:py-4 px-8 sm:px-10 rounded-full border-[1.5px] border-[#fff5db] shadow-[0_12px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.4)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer select-none"
             style={{
               background: "linear-gradient(180deg, #dca950 0%, #c6933c 52%, #aa7728 100%)",
             }}

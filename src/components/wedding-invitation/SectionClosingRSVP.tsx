@@ -103,7 +103,7 @@ export function SectionClosingRSVP() {
     <section
       id="rsvp"
       ref={containerRef}
-      className="relative w-full min-h-[100svh] bg-[#070e24] flex flex-col items-center justify-between select-none overflow-hidden"
+      className="relative w-full min-h-[100svh] bg-[#F9F7DE] flex flex-col items-center justify-between select-none overflow-hidden"
       style={{ overflowAnchor: "none" }}
     >
       {/* 7-vid.mp4 Background Player — plays once, strictly muted, lazy loaded */}

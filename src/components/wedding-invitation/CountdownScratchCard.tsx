@@ -243,28 +243,28 @@ export function CountdownScratchCard({ onRevealed, children }: CountdownScratchC
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "source-over";
 
-    // 1. Rich metallic gold base gradient
-    const goldGrad = ctx.createLinearGradient(0, 0, w, h);
-    goldGrad.addColorStop(0.0, "#caa24d");
-    goldGrad.addColorStop(0.18, "#f0d58e");
-    goldGrad.addColorStop(0.38, "#ffd700");
-    goldGrad.addColorStop(0.58, "#c49a38");
-    goldGrad.addColorStop(0.82, "#fbe7a1");
-    goldGrad.addColorStop(1.0, "#996d19");
-    ctx.fillStyle = goldGrad;
+    // 1. Rich royal maroon base gradient (matching couple name text color #8B1E2B)
+    const maroonGrad = ctx.createLinearGradient(0, 0, w, h);
+    maroonGrad.addColorStop(0.0, "#6E1423");
+    maroonGrad.addColorStop(0.22, "#8B1E2B");
+    maroonGrad.addColorStop(0.42, "#A82838");
+    maroonGrad.addColorStop(0.62, "#8B1E2B");
+    maroonGrad.addColorStop(0.85, "#9E2333");
+    maroonGrad.addColorStop(1.0, "#5A0F1B");
+    ctx.fillStyle = maroonGrad;
 
     const radius = Math.floor(22 * dpr);
     ctx.beginPath();
     ctx.roundRect(0, 0, w, h, radius);
     ctx.fill();
 
-    // 2. Ornate diagonal shimmer highlights
+    // 2. Ornate diagonal gold shimmer highlights
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(0, 0, w, h, radius);
     ctx.clip();
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
+    ctx.strokeStyle = "rgba(255, 243, 176, 0.14)";
     ctx.lineWidth = 2.5 * dpr;
     const step = 20 * dpr;
     for (let i = -h; i < w + h; i += step) {
@@ -275,7 +275,7 @@ export function CountdownScratchCard({ onRevealed, children }: CountdownScratchC
     }
 
     // 3. Inner Ornate Dashed Gold Border
-    ctx.strokeStyle = "rgba(75, 45, 10, 0.6)";
+    ctx.strokeStyle = "rgba(255, 215, 0, 0.55)";
     ctx.lineWidth = 1.8 * dpr;
     ctx.setLineDash([6 * dpr, 4 * dpr]);
     const inset = 10 * dpr;
@@ -286,8 +286,8 @@ export function CountdownScratchCard({ onRevealed, children }: CountdownScratchC
     const cx = w / 2;
     const cy = h / 2;
     const radGrad = ctx.createRadialGradient(cx, cy, 10 * dpr, cx, cy, Math.min(w, h) * 0.5);
-    radGrad.addColorStop(0, "rgba(255, 255, 255, 0.45)");
-    radGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    radGrad.addColorStop(0, "rgba(255, 243, 176, 0.16)");
+    radGrad.addColorStop(1, "rgba(255, 243, 176, 0)");
     ctx.fillStyle = radGrad;
     ctx.beginPath();
     ctx.arc(cx, cy, Math.min(w, h) * 0.5, 0, Math.PI * 2);
@@ -298,20 +298,20 @@ export function CountdownScratchCard({ onRevealed, children }: CountdownScratchC
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    ctx.fillStyle = "#3a2003";
+    ctx.fillStyle = "#FFD700";
     ctx.font = `bold ${Math.floor(13 * dpr)}px serif`;
     ctx.fillText("✦  ✦  ✦", cx, cy - 28 * dpr);
 
     ctx.font = `bold ${Math.floor(15 * dpr)}px 'Jost', sans-serif`;
-    ctx.fillStyle = "#261301";
+    ctx.fillStyle = "#FFF3B0";
     ctx.fillText("SCRATCH TO REVEAL", cx, cy - 8 * dpr);
 
     ctx.font = `bold ${Math.floor(11 * dpr)}px 'Jost', sans-serif`;
-    ctx.fillStyle = "#5c3708";
+    ctx.fillStyle = "#F3D17A";
     ctx.fillText("WEDDING COUNTDOWN", cx, cy + 12 * dpr);
 
     ctx.font = `italic ${Math.floor(11 * dpr)}px 'Cormorant Garamond', Georgia, serif`;
-    ctx.fillStyle = "#3e2405";
+    ctx.fillStyle = "#F9F7DE";
     ctx.fillText("✨ Rub or Tap to Reveal ✨", cx, cy + 30 * dpr);
     ctx.restore();
 
@@ -443,7 +443,7 @@ export function CountdownScratchCard({ onRevealed, children }: CountdownScratchC
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="w-full h-full cursor-crosshair rounded-3xl shadow-[0_15px_40px_rgba(0,0,0,0.85)] border-2 border-[#ffd700]/70 block"
+          className="w-full h-full cursor-crosshair rounded-3xl shadow-[0_14px_34px_rgba(110,20,35,0.28)] border-2 border-[#C89B3C] block"
           style={{ touchAction: "none" }}
         />
       </div>
