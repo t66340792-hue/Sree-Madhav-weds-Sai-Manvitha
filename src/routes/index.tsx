@@ -130,6 +130,25 @@ function Index() {
           </WeddingEventVideoSection>
         ))}
       </main>
+
+      <footer className="w-full bg-[#F9F7DE] border-t border-[#C89B3C]/40 py-8 px-4 text-center select-none">
+        <div className="max-w-md mx-auto flex flex-col items-center gap-2">
+          <p className="font-script text-2xl sm:text-3xl text-[#8B1E2B]">
+            Sree Madhav &amp; Sai Manvitha
+          </p>
+          <p className="font-serif text-xs text-[#5A3E28] tracking-wide">
+            With love &amp; gratitude, thank you for blessing our new beginning.
+          </p>
+          <div className="flex items-center justify-center gap-2 my-1">
+            <span className="h-[1px] w-10 bg-[#C89B3C]/60" />
+            <span className="text-[#C89B3C] text-[10px]">✦</span>
+            <span className="h-[1px] w-10 bg-[#C89B3C]/60" />
+          </div>
+          <p className="font-body text-[11px] uppercase tracking-[0.2em] text-[#8B6518] font-medium">
+            Created by @prashantarts
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
