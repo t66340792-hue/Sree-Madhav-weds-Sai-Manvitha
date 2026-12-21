@@ -113,9 +113,13 @@ export async function verifyAdminCredentials(
   const { adminClient, anonClient, url } = await getSupabaseAuthClients();
 
   if (!url || (!anonClient && !adminClient)) {
+    const missing: string[] = [];
+    if (!url) missing.push("SUPABASE_URL");
+    if (!anonClient) missing.push("SUPABASE_ANON_KEY");
+    if (!adminClient) missing.push("SERVICE_ROLE_KEY");
     return {
       success: false,
-      error: "Supabase connection could not be established. Please check server settings.",
+      error: `Supabase connection could not be established (missing/invalid: ${missing.join(", ")}). Please check Cloudflare Worker Variables & Secrets and redeploy.`,
     };
   }
 
