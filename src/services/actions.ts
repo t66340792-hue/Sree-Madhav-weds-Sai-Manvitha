@@ -14,6 +14,7 @@ import {
   recordFailedAttempt,
   resetRateLimit,
 } from "./auth";
+import { loadRuntimeEnv } from "./env";
 
 // ── Validation Schemas ──────────────────────────────────────────────────────
 
@@ -95,6 +96,7 @@ export const adminLogin = createServerFn({ method: "POST" })
 export const verifyAdmin = createServerFn({ method: "POST" })
   .validator((token: unknown) => z.string().parse(token))
   .handler(async ({ data: token }) => {
+    await loadRuntimeEnv();
     const session = verifySessionToken(token);
     return {
       authenticated: session.valid,
@@ -107,6 +109,7 @@ export const verifyAdmin = createServerFn({ method: "POST" })
 export const getAdminRSVPs = createServerFn({ method: "POST" })
   .validator((token: unknown) => z.string().parse(token))
   .handler(async ({ data: token }) => {
+    await loadRuntimeEnv();
     const session = verifySessionToken(token);
     if (!session.valid) {
       return {
@@ -143,6 +146,7 @@ export const deleteAdminRSVP = createServerFn({ method: "POST" })
     z.object({ token: z.string(), id: z.string() }).parse(payload)
   )
   .handler(async ({ data: { token, id } }) => {
+    await loadRuntimeEnv();
     const session = verifySessionToken(token);
     if (!session.valid) {
       return { success: false, error: "Unauthorized access." };

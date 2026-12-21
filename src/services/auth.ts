@@ -1,18 +1,21 @@
 import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getEnv, getEnvSync, loadRuntimeEnv } from "./env";
 
 function getSessionSecret(): string {
-  return process.env["SESSION_SECRET"] || "change-this-session-secret-in-production";
+  return getEnvSync("SESSION_SECRET") || "change-this-session-secret-in-production";
 }
 
-export function getSupabaseAuthClients(): {
+export async function getSupabaseAuthClients(): Promise<{
   url: string;
   adminClient: SupabaseClient | null;
   anonClient: SupabaseClient | null;
-} {
+}> {
+  await loadRuntimeEnv();
+
   let rawUrl =
-    process.env["SUPABASE_URL"] ||
-    process.env["VITE_SUPABASE_URL"] ||
+    (await getEnv("SUPABASE_URL")) ||
+    (await getEnv("VITE_SUPABASE_URL")) ||
     "";
 
   if (rawUrl.endsWith("/rest/v1/") || rawUrl.endsWith("/rest/v1")) {
@@ -21,13 +24,13 @@ export function getSupabaseAuthClients(): {
   rawUrl = rawUrl.replace(/\/+$/, "");
 
   const serviceRoleKey =
-    process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
-    process.env["SERVICE_ROLE_KEY"] ||
+    (await getEnv("SUPABASE_SERVICE_ROLE_KEY")) ||
+    (await getEnv("SERVICE_ROLE_KEY")) ||
     "";
 
   const anonKey =
-    process.env["SUPABASE_ANON_KEY"] ||
-    process.env["VITE_SUPABASE_ANON_KEY"] ||
+    (await getEnv("SUPABASE_ANON_KEY")) ||
+    (await getEnv("VITE_SUPABASE_ANON_KEY")) ||
     "";
 
   let adminClient: SupabaseClient | null = null;
@@ -107,7 +110,7 @@ export async function verifyAdminCredentials(
   password: string
 ): Promise<{ success: boolean; username?: string; error?: string }> {
   const cleanId = identifier.trim();
-  const { adminClient, anonClient, url } = getSupabaseAuthClients();
+  const { adminClient, anonClient, url } = await getSupabaseAuthClients();
 
   if (!url || (!anonClient && !adminClient)) {
     return {

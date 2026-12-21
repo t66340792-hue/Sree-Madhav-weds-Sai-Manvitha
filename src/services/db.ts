@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { getEnv, loadRuntimeEnv } from "./env";
 
 export interface RSVPRecord {
   id: string;
@@ -23,10 +24,12 @@ export interface RSVPStats {
   eventCounts?: Record<string, number>;
 }
 
-export function getDbClient(): SupabaseClient | null {
+export async function getDbClient(): Promise<SupabaseClient | null> {
+  await loadRuntimeEnv();
+
   let rawUrl =
-    process.env["SUPABASE_URL"] ||
-    process.env["VITE_SUPABASE_URL"] ||
+    (await getEnv("SUPABASE_URL")) ||
+    (await getEnv("VITE_SUPABASE_URL")) ||
     "";
 
   if (rawUrl.endsWith("/rest/v1/") || rawUrl.endsWith("/rest/v1")) {
@@ -35,10 +38,10 @@ export function getDbClient(): SupabaseClient | null {
   rawUrl = rawUrl.replace(/\/+$/, "");
 
   const key =
-    process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
-    process.env["SERVICE_ROLE_KEY"] ||
-    process.env["SUPABASE_ANON_KEY"] ||
-    process.env["VITE_SUPABASE_ANON_KEY"] ||
+    (await getEnv("SUPABASE_SERVICE_ROLE_KEY")) ||
+    (await getEnv("SERVICE_ROLE_KEY")) ||
+    (await getEnv("SUPABASE_ANON_KEY")) ||
+    (await getEnv("VITE_SUPABASE_ANON_KEY")) ||
     "";
 
   if (!rawUrl || !key) return null;
@@ -120,7 +123,7 @@ export async function getAllRSVPs(): Promise<RSVPRecord[]> {
     return rsvpCache.data;
   }
 
-  const supabase = getDbClient();
+  const supabase = await getDbClient();
   if (supabase) {
     try {
       // Egress optimization: select only required columns with safe row limit
@@ -172,7 +175,7 @@ export async function getAllRSVPs(): Promise<RSVPRecord[]> {
 }
 
 export async function getRSVPById(id: string): Promise<RSVPRecord | null> {
-  const supabase = getDbClient();
+  const supabase = await getDbClient();
   if (supabase) {
     try {
       const { data, error } = await supabase
@@ -214,7 +217,7 @@ export async function createRSVP(data: {
   const trimmedName = data.guestName.trim();
   const accompanying = Math.max(0, Math.floor(Number(data.accompanyingGuests) || 0));
   const cleanEvents = data.response === "attending" ? (data.events || []) : [];
-  const supabase = getDbClient();
+  const supabase = await getDbClient();
 
   if (supabase) {
     try {
@@ -378,7 +381,7 @@ export async function createRSVP(data: {
 }
 
 export async function deleteRSVP(id: string): Promise<boolean> {
-  const supabase = getDbClient();
+  const supabase = await getDbClient();
   if (supabase) {
     try {
       const { error } = await supabase.from("rsvps").delete().eq("id", id);
