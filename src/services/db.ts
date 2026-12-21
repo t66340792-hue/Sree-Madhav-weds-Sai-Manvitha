@@ -27,22 +27,24 @@ export interface RSVPStats {
 export async function getDbClient(): Promise<SupabaseClient | null> {
   await loadRuntimeEnv();
 
-  let rawUrl =
+  let rawUrl = (
     (await getEnv("SUPABASE_URL")) ||
     (await getEnv("VITE_SUPABASE_URL")) ||
-    "";
+    ""
+  ).trim();
 
   if (rawUrl.endsWith("/rest/v1/") || rawUrl.endsWith("/rest/v1")) {
     rawUrl = rawUrl.replace(/\/rest\/v1\/?$/, "");
   }
   rawUrl = rawUrl.replace(/\/+$/, "");
 
-  const key =
+  const key = (
     (await getEnv("SUPABASE_SERVICE_ROLE_KEY")) ||
     (await getEnv("SERVICE_ROLE_KEY")) ||
     (await getEnv("SUPABASE_ANON_KEY")) ||
     (await getEnv("VITE_SUPABASE_ANON_KEY")) ||
-    "";
+    ""
+  ).trim();
 
   if (!rawUrl || !key) return null;
 
@@ -145,7 +147,7 @@ export async function getAllRSVPs(): Promise<RSVPRecord[]> {
 
       if (error) {
         console.error("Supabase select error:", error.message);
-        throw error;
+        throw new Error(`Supabase read failed: ${error.message}`);
       }
 
       if (data) {
@@ -164,7 +166,8 @@ export async function getAllRSVPs(): Promise<RSVPRecord[]> {
         return records;
       }
     } catch (err) {
-      console.warn("Falling back to local storage on Supabase error:", err);
+      console.error("Supabase getAllRSVPs error:", err);
+      throw err;
     }
   }
 
@@ -334,7 +337,8 @@ export async function createRSVP(data: {
         };
       }
     } catch (err) {
-      console.warn("Supabase createRSVP failed, storing in local fallback:", err);
+      console.error("Supabase createRSVP error:", err);
+      throw err;
     }
   }
 

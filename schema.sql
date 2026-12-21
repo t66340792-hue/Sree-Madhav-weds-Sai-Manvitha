@@ -26,7 +26,13 @@ CREATE INDEX IF NOT EXISTS idx_rsvps_guest_name ON public.rsvps (guest_name);
 CREATE INDEX IF NOT EXISTS idx_rsvps_response ON public.rsvps (response);
 CREATE INDEX IF NOT EXISTS idx_rsvps_events ON public.rsvps USING GIN (events);
 
--- 3. Enable Row Level Security (RLS)
+-- 3. Grant schema & table privileges (required for Supabase PostgREST roles)
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.rsvps TO service_role;
+GRANT ALL ON TABLE public.rsvps TO authenticated;
+GRANT INSERT ON TABLE public.rsvps TO anon;
+
+-- 4. Enable Row Level Security (RLS)
 ALTER TABLE public.rsvps ENABLE ROW LEVEL SECURITY;
 
 -- 4. RLS Policies
