@@ -22,6 +22,11 @@ export async function loadRuntimeEnv(): Promise<Record<string, unknown> | null> 
 }
 
 export function getEnvSync(name: string): string {
+  const cfGlobalEnv = (globalThis as unknown as { __env__?: Record<string, unknown> }).__env__;
+  if (cfGlobalEnv && typeof cfGlobalEnv[name] === "string" && (cfGlobalEnv[name] as string).length > 0) {
+    return cfGlobalEnv[name] as string;
+  }
+
   const fromProcess =
     typeof process !== "undefined" && process.env ? process.env[name] : undefined;
   if (typeof fromProcess === "string" && fromProcess.length > 0) {
