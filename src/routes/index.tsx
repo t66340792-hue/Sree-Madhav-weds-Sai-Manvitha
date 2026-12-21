@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { SectionOneIntro } from "@/components/sections/SectionOneIntro";
+import { SectionCoupleBoxes } from "@/components/wedding-invitation/SectionCoupleBoxes";
+import { SectionVenues } from "@/components/wedding-invitation/SectionVenues";
 import { WeddingEventVideoSection } from "@/components/wedding-invitation/WeddingEventVideoSection";
 import { SectionWeddingCountdown } from "@/components/wedding-invitation/SectionWeddingCountdown";
 import { GuestRSVPForm } from "@/components/wedding-invitation/GuestRSVPForm";
@@ -91,6 +93,9 @@ function Index() {
           onFinish={handleVideoOneFinish}
         />
 
+        {/* 1b. Groom & Bride Details Boxes */}
+        <SectionCoupleBoxes />
+
         {/* 2. Event Videos 2v & 3v */}
         {weddingData.events.slice(0, 2).map((event) => (
           <WeddingEventVideoSection
@@ -111,24 +116,44 @@ function Index() {
         {/* 3. Wedding Countdown with Scratch Card & Blast Animation (between 3v and 4v) */}
         <SectionWeddingCountdown />
 
-        {/* 4. Event Videos 4v & 5v (5v includes interactive Guest RSVP Form; 6-vid and 7-vid ignored) */}
-        {weddingData.events.slice(2).map((event) => (
+        {/* 4. Event Video 4v */}
+        {weddingData.events[2] && (
           <WeddingEventVideoSection
-            key={event.id}
-            id={event.id}
-            videoSrc={event.videoSrc}
-            title={event.title}
-            date={event.date}
-            time={event.time}
-            venueName={event.venueName}
-            venueAddress={event.venueAddress}
-            mapUrl={event.mapUrl}
-            note={event.note}
-            badgeColor={event.badgeColor}
+            key={weddingData.events[2].id}
+            id={weddingData.events[2].id}
+            videoSrc={weddingData.events[2].videoSrc}
+            title={weddingData.events[2].title}
+            date={weddingData.events[2].date}
+            time={weddingData.events[2].time}
+            venueName={weddingData.events[2].venueName}
+            venueAddress={weddingData.events[2].venueAddress}
+            mapUrl={weddingData.events[2].mapUrl}
+            note={weddingData.events[2].note}
+            badgeColor={weddingData.events[2].badgeColor}
+          />
+        )}
+
+        {/* 4b. Venues Section (after 4v) */}
+        <SectionVenues />
+
+        {/* 5. Event Video 5v with interactive Guest RSVP Form (6-vid and 7-vid ignored) */}
+        {weddingData.events[3] && (
+          <WeddingEventVideoSection
+            key={weddingData.events[3].id}
+            id={weddingData.events[3].id}
+            videoSrc={weddingData.events[3].videoSrc}
+            title={weddingData.events[3].title}
+            date={weddingData.events[3].date}
+            time={weddingData.events[3].time}
+            venueName={weddingData.events[3].venueName}
+            venueAddress={weddingData.events[3].venueAddress}
+            mapUrl={weddingData.events[3].mapUrl}
+            note={weddingData.events[3].note}
+            badgeColor={weddingData.events[3].badgeColor}
           >
-            {event.videoIndex === 5 ? <GuestRSVPForm /> : null}
+            <GuestRSVPForm />
           </WeddingEventVideoSection>
-        ))}
+        )}
       </main>
 
       <footer className="w-full bg-[#F9F7DE] border-t border-[#C89B3C]/40 py-8 px-4 text-center select-none">

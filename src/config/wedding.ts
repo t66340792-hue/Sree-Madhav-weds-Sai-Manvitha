@@ -22,7 +22,7 @@ export const weddingData = {
   // Main Wedding Venue
   mainVenue: "The Bliss Signature Hall",
   mainAddress: "4381 US-377, Aubrey, TX 76227",
-  mainMapUrl: "https://www.google.com/maps/search/?api=1&query=The+Bliss+Signature+Hall+4381+US-377+Aubrey+TX+76227",
+  mainMapUrl: "https://maps.app.goo.gl/nsqVLxTicH9wa7Ma6?g_st=ac",
 
   // Background Music
   musicUrl: "/music.mp3",
@@ -40,7 +40,7 @@ export const weddingData = {
       note: "Followed by Lunch",
       venueName: "Shyam Niwas",
       venueAddress: "B1/257, UGF, Paschim Vihar, New Delhi – 110063",
-      mapUrl: "https://maps.app.goo.gl/6cShUkH8pry7p7ou7?g_st=ac",
+      mapUrl: "https://maps.app.goo.gl/nsqVLxTicH9wa7Ma6?g_st=ac",
       badgeColor: "from-amber-500/20 to-amber-700/30",
     },
     {
@@ -54,7 +54,7 @@ export const weddingData = {
       note: "An evening of royal traditions & celebrations",
       venueName: "The Mahanta Boutique Hotel & Resort",
       venueAddress: "Opposite PNB Zonal Branch, Partapur, Meerut",
-      mapUrl: "https://www.google.com/maps/search/?api=1&query=The+Mahanta+Boutique+Hotel+%26+Resort+Partapur+Meerut",
+      mapUrl: "https://maps.app.goo.gl/nsqVLxTicH9wa7Ma6?g_st=ac",
       badgeColor: "from-yellow-500/20 to-amber-600/30",
     },
     {
@@ -68,7 +68,7 @@ export const weddingData = {
       note: "Music, henna & celebratory toasts",
       venueName: "Wedding Opera",
       venueAddress: "B-9, Ring Road, Dr. Lohia Industrial Area, Tri Nagar, Delhi – 110035",
-      mapUrl: "https://maps.app.goo.gl/mQjhxvytt9iNPwAj7",
+      mapUrl: "https://maps.app.goo.gl/nsqVLxTicH9wa7Ma6?g_st=ac",
       badgeColor: "from-emerald-600/20 to-teal-800/30",
     },
     {
@@ -82,7 +82,7 @@ export const weddingData = {
       note: "Auspicious turmeric blessings & bridal chooda",
       venueName: "Shyam Niwas",
       venueAddress: "B1/257, UGF, Paschim Vihar, New Delhi – 110063",
-      mapUrl: "https://maps.app.goo.gl/6cShUkH8pry7p7ou7?g_st=ac",
+      mapUrl: "https://maps.app.goo.gl/nsqVLxTicH9wa7Ma6?g_st=ac",
       badgeColor: "from-yellow-400/20 to-amber-500/30",
     },
   ],

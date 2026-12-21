@@ -95,7 +95,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   },
   head: ({ loaderData }) => {
     const origin = (loaderData as { origin?: string } | undefined)?.origin || "";
-    const previewUrl = origin ? `${origin}/whatsapp-preview.jpg` : "/whatsapp-preview.jpg";
+    const previewUrl = origin ? `${origin}/image1.jpeg` : "/image1.jpeg";
     return {
       meta: [
         { charSet: "utf-8" },
@@ -127,16 +127,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         {
           rel: "icon",
           type: "image/jpeg",
-          href: "/tab-icon.jpg",
+          href: "/image1.jpeg",
         },
         {
           rel: "shortcut icon",
           type: "image/jpeg",
-          href: "/tab-icon.jpg",
+          href: "/image1.jpeg",
         },
         {
           rel: "apple-touch-icon",
-          href: "/tab-icon.jpg",
+          href: "/image1.jpeg",
         },
         {
           rel: "preconnect",
@@ -169,8 +169,8 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" prefix="og: https://ogp.me/ns#">
       <head>
         <HeadContent />
-        <link rel="image_src" href="/whatsapp-preview.jpg" />
-        <meta itemprop="image" content="/whatsapp-preview.jpg" />
+        <link rel="image_src" href="/image1.jpeg" />
+        <meta itemProp="image" content="/image1.jpeg" />
       </head>
       <body>
         {children}

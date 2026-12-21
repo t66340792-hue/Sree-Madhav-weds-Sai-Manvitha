@@ -8,6 +8,7 @@ export interface RSVPRecord {
   guestName: string;
   response: "attending" | "declined";
   accompanyingGuests: number;
+  events?: string[] | undefined;
   contactInfo?: string | undefined;
   message?: string | undefined;
   createdAt: string;
@@ -19,6 +20,7 @@ export interface RSVPStats {
   accepting: number;
   declining: number;
   totalConfirmedAttendees: number;
+  eventCounts?: Record<string, number>;
 }
 
 export function getDbClient(): SupabaseClient | null {
@@ -34,6 +36,7 @@ export function getDbClient(): SupabaseClient | null {
 
   const key =
     process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
+    process.env["SERVICE_ROLE_KEY"] ||
     process.env["SUPABASE_ANON_KEY"] ||
     process.env["VITE_SUPABASE_ANON_KEY"] ||
     "";
@@ -52,7 +55,7 @@ export function getDbClient(): SupabaseClient | null {
 
 // ── Low-Egress In-Memory Cache (Protects Free Tier Egress) ─────────────────
 let rsvpCache: { data: RSVPRecord[]; timestamp: number } | null = null;
-const CACHE_TTL_MS = 10_000; // 10 seconds cache to prevent repeated egress on rapid dashboard reloads
+const CACHE_TTL_MS = 60_000; // 60s cache (invalidated immediately on create/delete) to minimize Supabase egress
 
 function invalidateCache() {
   rsvpCache = null;
@@ -120,11 +123,22 @@ export async function getAllRSVPs(): Promise<RSVPRecord[]> {
   const supabase = getDbClient();
   if (supabase) {
     try {
-      // Egress optimization: select only required columns
-      const { data, error } = await supabase
+      // Egress optimization: select only required columns with safe row limit
+      let { data, error } = await supabase
         .from("rsvps")
-        .select("id, guest_name, response, accompanying_guests, contact_info, message, created_at, updated_at")
-        .order("created_at", { ascending: false });
+        .select("id, guest_name, response, accompanying_guests, events, contact_info, message, created_at, updated_at")
+        .order("created_at", { ascending: false })
+        .limit(1000);
+
+      if (error && error.message?.includes("events")) {
+        const retry = await supabase
+          .from("rsvps")
+          .select("id, guest_name, response, accompanying_guests, contact_info, message, created_at, updated_at")
+          .order("created_at", { ascending: false })
+          .limit(1000);
+        data = retry.data as any;
+        error = retry.error;
+      }
 
       if (error) {
         console.error("Supabase select error:", error.message);
@@ -137,6 +151,7 @@ export async function getAllRSVPs(): Promise<RSVPRecord[]> {
           guestName: row.guest_name,
           response: row.response,
           accompanyingGuests: row.accompanying_guests ?? 0,
+          events: Array.isArray(row.events) ? row.events : [],
           contactInfo: row.contact_info ?? undefined,
           message: row.message ?? undefined,
           createdAt: row.created_at,
@@ -192,11 +207,13 @@ export async function createRSVP(data: {
   guestName: string;
   response: "attending" | "declined";
   accompanyingGuests?: number | undefined;
+  events?: string[] | undefined;
   contactInfo?: string | undefined;
   message?: string | undefined;
 }): Promise<RSVPRecord> {
   const trimmedName = data.guestName.trim();
   const accompanying = Math.max(0, Math.floor(Number(data.accompanyingGuests) || 0));
+  const cleanEvents = data.response === "attending" ? (data.events || []) : [];
   const supabase = getDbClient();
 
   if (supabase) {
@@ -214,18 +231,36 @@ export async function createRSVP(data: {
 
       if (existing && existing.length > 0 && existing[0]) {
         const targetId = existing[0].id;
-        const { data: updated, error } = await supabase
+        let { data: updated, error } = await supabase
           .from("rsvps")
           .update({
             response: data.response,
             accompanying_guests: accompanying,
+            events: cleanEvents,
             contact_info: data.contactInfo?.trim() || existing[0].contact_info,
             message: data.message?.trim() || existing[0].message,
             updated_at: now,
           })
           .eq("id", targetId)
-          .select("id, guest_name, response, accompanying_guests, contact_info, message, created_at, updated_at")
+          .select("id, guest_name, response, accompanying_guests, events, contact_info, message, created_at, updated_at")
           .single();
+
+        if (error && error.message?.includes("events")) {
+          const retry = await supabase
+            .from("rsvps")
+            .update({
+              response: data.response,
+              accompanying_guests: accompanying,
+              contact_info: data.contactInfo?.trim() || existing[0].contact_info,
+              message: data.message?.trim() || existing[0].message,
+              updated_at: now,
+            })
+            .eq("id", targetId)
+            .select("id, guest_name, response, accompanying_guests, contact_info, message, created_at, updated_at")
+            .single();
+          updated = retry.data as any;
+          error = retry.error;
+        }
 
         if (!error && updated) {
           invalidateCache();
@@ -234,6 +269,7 @@ export async function createRSVP(data: {
             guestName: updated.guest_name,
             response: updated.response,
             accompanyingGuests: updated.accompanying_guests ?? 0,
+            events: Array.isArray((updated as any).events) ? (updated as any).events : cleanEvents,
             contactInfo: updated.contact_info ?? undefined,
             message: updated.message ?? undefined,
             createdAt: updated.created_at,
@@ -242,19 +278,38 @@ export async function createRSVP(data: {
         }
       }
 
-      const { data: inserted, error: insertErr } = await supabase
+      let { data: inserted, error: insertErr } = await supabase
         .from("rsvps")
         .insert({
           guest_name: trimmedName,
           response: data.response,
           accompanying_guests: accompanying,
+          events: cleanEvents,
           contact_info: data.contactInfo?.trim() || null,
           message: data.message?.trim() || null,
           created_at: now,
           updated_at: now,
         })
-        .select("id, guest_name, response, accompanying_guests, contact_info, message, created_at, updated_at")
+        .select("id, guest_name, response, accompanying_guests, events, contact_info, message, created_at, updated_at")
         .single();
+
+      if (insertErr && insertErr.message?.includes("events")) {
+        const retry = await supabase
+          .from("rsvps")
+          .insert({
+            guest_name: trimmedName,
+            response: data.response,
+            accompanying_guests: accompanying,
+            contact_info: data.contactInfo?.trim() || null,
+            message: data.message?.trim() || null,
+            created_at: now,
+            updated_at: now,
+          })
+          .select("id, guest_name, response, accompanying_guests, contact_info, message, created_at, updated_at")
+          .single();
+        inserted = retry.data as any;
+        insertErr = retry.error;
+      }
 
       if (insertErr) {
         console.error("Supabase insert error:", insertErr.message);
@@ -268,6 +323,7 @@ export async function createRSVP(data: {
           guestName: inserted.guest_name,
           response: inserted.response,
           accompanyingGuests: inserted.accompanying_guests ?? 0,
+          events: Array.isArray((inserted as any).events) ? (inserted as any).events : cleanEvents,
           contactInfo: inserted.contact_info ?? undefined,
           message: inserted.message ?? undefined,
           createdAt: inserted.created_at,
@@ -291,6 +347,7 @@ export async function createRSVP(data: {
   if (duplicate) {
     duplicate.response = data.response;
     duplicate.accompanyingGuests = accompanying;
+    duplicate.events = cleanEvents;
     const cleanContact = data.contactInfo?.trim();
     if (cleanContact !== undefined) duplicate.contactInfo = cleanContact;
     const cleanMsg = data.message?.trim();
@@ -307,6 +364,7 @@ export async function createRSVP(data: {
     guestName: trimmedName,
     response: data.response,
     accompanyingGuests: accompanying,
+    events: cleanEvents,
     contactInfo: data.contactInfo?.trim() || undefined,
     message: data.message?.trim() || undefined,
     createdAt: now,
@@ -348,11 +406,20 @@ export function computeRSVPStats(records: RSVPRecord[]): RSVPStats {
   let accepting = 0;
   let declining = 0;
   let totalConfirmedAttendees = 0;
+  const eventCounts: Record<string, number> = {
+    Cocktail: 0,
+    "Haldi & Pellikoduku": 0,
+    Muhurtham: 0,
+  };
 
   for (const r of records) {
     if (r.response === "attending") {
       accepting++;
-      totalConfirmedAttendees += 1 + (r.accompanyingGuests || 0);
+      const partySize = 1 + (r.accompanyingGuests || 0);
+      totalConfirmedAttendees += partySize;
+      for (const ev of r.events || []) {
+        eventCounts[ev] = (eventCounts[ev] || 0) + partySize;
+      }
     } else {
       declining++;
     }
@@ -363,6 +430,7 @@ export function computeRSVPStats(records: RSVPRecord[]): RSVPStats {
     accepting,
     declining,
     totalConfirmedAttendees,
+    eventCounts,
   };
 }
 

@@ -126,13 +126,13 @@ export function WeddingEventVideoSection({
       className="relative w-full h-[100svh] min-h-[100svh] bg-[#F9F7DE] flex items-center justify-center select-none overflow-hidden"
       style={{ overflowAnchor: "none" }}
     >
-      {/* Edge-to-edge mobile container: fills mobile viewport cleanly */}
-      <div className="relative w-full h-full max-w-[480px] sm:max-w-[540px] flex items-center justify-center overflow-hidden bg-black shadow-2xl">
+      {/* Mobile & Tablet-friendly container: full-bleed on mobile, aspect-fitted with zero cropping on tablet/desktop */}
+      <div className="relative w-full h-full max-w-[480px] sm:max-w-[560px] md:max-w-[620px] flex items-center justify-center overflow-hidden bg-[#F9F7DE] md:shadow-none shadow-2xl">
         {/* Elegant loading placeholder while video buffers */}
         {!isVideoReady && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0d0307] z-10">
-            <Loader2 className="w-8 h-8 text-[#d4af37] animate-spin opacity-60 mb-2" />
-            <span className="font-serif text-xs tracking-widest text-[#ffd700]/70 uppercase">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#F9F7DE] z-10">
+            <Loader2 className="w-8 h-8 text-[#8B1E2B] animate-spin opacity-70 mb-2" />
+            <span className="font-serif text-xs tracking-widest text-[#8B6518] uppercase">
               Loading Celebrations...
             </span>
           </div>
@@ -151,7 +151,7 @@ export function WeddingEventVideoSection({
             onCanPlay={() => setIsVideoReady(true)}
             onEnded={handleVideoEnded}
             onTimeUpdate={handleTimeUpdate}
-            className={`w-full h-full object-cover block mx-auto pointer-events-none transition-opacity duration-500 ${
+            className={`w-full h-full object-cover md:object-contain block mx-auto pointer-events-none transition-opacity duration-500 ${
               isVideoReady ? "opacity-100" : "opacity-0"
             }`}
           />

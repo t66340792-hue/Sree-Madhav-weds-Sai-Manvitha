@@ -23,6 +23,7 @@ const RSVPInputSchema = z.object({
     errorMap: () => ({ message: "Please specify whether you will attend" }),
   }),
   accompanyingGuests: z.number().int().min(0).max(10).optional().default(0),
+  events: z.array(z.string().trim().max(50)).max(5).optional().default([]),
   contactInfo: z.string().trim().max(100).optional(),
   message: z.string().trim().max(500).optional(),
 });

@@ -2,11 +2,14 @@ import { useState } from "react";
 import { submitRSVP } from "@/services/actions";
 import { CheckCircle2, ChevronDown, ChevronUp, Loader2, Sparkles } from "lucide-react";
 
+const RSVP_EVENTS = ["Cocktail", "Haldi & Pellikoduku", "Muhurtham"] as const;
+
 export function GuestRSVPForm() {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [guestName, setGuestName] = useState("");
   const [contactInfo, setContactInfo] = useState("");
   const [response, setResponse] = useState<"attending" | "declined">("attending");
+  const [selectedEvents, setSelectedEvents] = useState<string[]>([]);
   const [accompanyingGuests, setAccompanyingGuests] = useState(0);
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,6 +31,11 @@ export function GuestRSVPForm() {
       return;
     }
 
+    if (response === "attending" && selectedEvents.length === 0) {
+      setError("Please select at least one event you plan to attend.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const formattedUsPhone = `+1 ${usDigits}`;
@@ -36,6 +44,7 @@ export function GuestRSVPForm() {
           guestName: guestName.trim(),
           response,
           accompanyingGuests: response === "attending" ? accompanyingGuests : 0,
+          events: response === "attending" ? selectedEvents : [],
           contactInfo: formattedUsPhone,
           message: message.trim() || undefined,
         },
@@ -109,6 +118,7 @@ export function GuestRSVPForm() {
                 setConfirmation(null);
                 setGuestName("");
                 setContactInfo("");
+                setSelectedEvents([]);
                 setAccompanyingGuests(0);
                 setMessage("");
               }}
@@ -175,6 +185,48 @@ export function GuestRSVPForm() {
                 Regretfully Declines
               </button>
             </div>
+
+            {/* Events Attending (shown when attending) */}
+            {response === "attending" && (
+              <div className="flex flex-col gap-1">
+                <span className="text-[10px] font-serif uppercase tracking-wider text-[#7A1C24] font-semibold">
+                  Events Attending *
+                </span>
+                <div className="grid grid-cols-3 gap-1">
+                  {RSVP_EVENTS.map((ev) => {
+                    const checked = selectedEvents.includes(ev);
+                    return (
+                      <button
+                        key={ev}
+                        type="button"
+                        onClick={() =>
+                          setSelectedEvents((prev) =>
+                            prev.includes(ev) ? prev.filter((item) => item !== ev) : [...prev, ev]
+                          )
+                        }
+                        className={`py-1 px-1.5 rounded-lg text-[10px] font-body font-medium border transition-all cursor-pointer truncate flex items-center justify-center gap-1 ${
+                          checked
+                            ? "bg-[#8B1E2B]/15 text-[#8B1E2B] border-[#8B1E2B] font-semibold"
+                            : "bg-white/75 text-[#5a3e28] border-[#C89B3C]/50 hover:border-[#8B1E2B]/50"
+                        }`}
+                        title={ev}
+                      >
+                        <span
+                          className={`w-2.5 h-2.5 rounded-sm border flex-shrink-0 flex items-center justify-center text-[8px] leading-none ${
+                            checked
+                              ? "bg-[#8B1E2B] border-[#8B1E2B] text-white"
+                              : "border-[#C89B3C]"
+                          }`}
+                        >
+                          {checked ? "✓" : ""}
+                        </span>
+                        <span className="truncate">{ev}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Accompanying Guests + Message */}
             <div className="grid grid-cols-2 gap-1.5">

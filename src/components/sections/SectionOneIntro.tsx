@@ -9,6 +9,7 @@ interface SectionOneIntroProps {
 
 export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
   const [hasStarted, setHasStarted] = useState(false);
+  const [isVideoReady, setIsVideoReady] = useState(false);
   const [isVideoFinished, setIsVideoFinished] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -23,6 +24,9 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
       vid.setAttribute("playsinline", "true");
       vid.setAttribute("webkit-playsinline", "true");
       vid.setAttribute("x5-playsinline", "true");
+      if (vid.readyState >= 3) {
+        setIsVideoReady(true);
+      }
     }
   }, []);
 
@@ -97,30 +101,44 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
       className="relative w-full h-[100svh] min-h-[100svh] bg-[#F9F7DE] flex items-center justify-center select-none overflow-hidden"
       style={{ overflowAnchor: "none" }}
     >
-      {/* Edge-to-edge mobile container: fills mobile screen maintaining original aspect ratio */}
-      <div className="relative w-full h-full max-w-[480px] sm:max-w-[540px] flex items-center justify-center overflow-hidden bg-black">
+      {/* Mobile & Tablet-friendly container: full-bleed on mobile, aspect-fitted with zero cropping on tablet/desktop */}
+      <div className="relative w-full h-full max-w-[480px] sm:max-w-[560px] md:max-w-[620px] flex items-center justify-center overflow-hidden bg-[#F9F7DE]">
+        {/* Loading & cover image using image1.jpeg until guest taps to start 1v */}
+        <img
+          src="/image1.jpeg"
+          alt="Sree Madhav & Sai Manvitha Wedding Invitation"
+          className={`absolute inset-0 w-full h-full object-cover md:object-contain z-10 pointer-events-none transition-opacity duration-500 ${
+            hasStarted ? "opacity-0" : "opacity-100"
+          }`}
+        />
+
         <video
           ref={videoRef}
           src={clips.one.src}
+          poster="/image1.jpeg"
           muted
           playsInline
           webkit-playsinline="true"
           x5-playsinline="true"
           preload="auto"
+          onLoadedData={() => setIsVideoReady(true)}
+          onCanPlay={() => setIsVideoReady(true)}
           onTimeUpdate={handleTimeUpdate}
           onEnded={handleVideoEnded}
-          className="w-full h-full object-cover block pointer-events-none"
+          className="w-full h-full object-cover md:object-contain block pointer-events-none"
         />
 
-        {/* Tap to Open Button directly over 1-vid (without dark modal card) */}
+        {/* Tap to Open Button at the bottom of 1v — visible only after 1v finishes loading */}
         <div
-          className={`absolute inset-0 flex items-center justify-center px-6 z-20 transition-all duration-700 ${hasStarted ? "opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100 pointer-events-auto"
-            }`}
+          className={`absolute inset-0 flex items-end justify-center pb-10 sm:pb-14 px-6 z-20 transition-all duration-700 ${
+            !isVideoReady || hasStarted
+              ? "opacity-0 translate-y-3 pointer-events-none"
+              : "opacity-100 translate-y-0 pointer-events-auto"
+          }`}
         >
-          {/* Tap to Open Button in Warm Sandstone with Rose Petal Pink Letters */}
           <button
             onClick={handleOpenInvitation}
-            className="group relative mt-24 sm:mt-28 w-auto py-3.5 sm:py-4 px-8 sm:px-10 rounded-full border-[1.5px] border-[#fff5db] shadow-[0_12px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.4)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer select-none"
+            className="group relative w-auto py-3.5 sm:py-4 px-8 sm:px-10 rounded-full border-[1.5px] border-[#fff5db] shadow-[0_12px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.4)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer select-none"
             style={{
               background: "linear-gradient(180deg, #dca950 0%, #c6933c 52%, #aa7728 100%)",
             }}

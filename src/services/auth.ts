@@ -20,7 +20,10 @@ export function getSupabaseAuthClients(): {
   }
   rawUrl = rawUrl.replace(/\/+$/, "");
 
-  const serviceRoleKey = process.env["SUPABASE_SERVICE_ROLE_KEY"] || "";
+  const serviceRoleKey =
+    process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
+    process.env["SERVICE_ROLE_KEY"] ||
+    "";
 
   const anonKey =
     process.env["SUPABASE_ANON_KEY"] ||
@@ -95,48 +98,9 @@ export function resetRateLimit(key: string): void {
 }
 
 /**
- * Resolves a username or alias to a registered Supabase Auth email.
- */
-async function resolveSupabaseEmail(
-  identifier: string,
-  adminClient: SupabaseClient | null
-): Promise<string> {
-  const clean = identifier.trim();
-  if (clean.includes("@")) return clean;
-
-  const idLower = clean.toLowerCase();
-
-  // Known quick alias resolution
-  if (idLower === "t66340792" || idLower === "admin") {
-    return "t66340792@gmail.com";
-  }
-
-  if (adminClient) {
-    try {
-      const { data } = await adminClient.auth.admin.listUsers();
-      if (data?.users && data.users.length > 0) {
-        const match = data.users.find(
-          (u) =>
-            (u.email && u.email.toLowerCase().startsWith(idLower)) ||
-            (u.user_metadata &&
-              (u.user_metadata["username"] === clean ||
-                u.user_metadata["name"] === clean))
-        );
-        if (match?.email) {
-          return match.email;
-        }
-      }
-    } catch (err) {
-      console.warn("Failed to lookup user in Supabase Auth:", err);
-    }
-  }
-
-  return clean;
-}
-
-/**
  * STRICT SUPABASE AUTHENTICATION:
- * Admin can ONLY log in with valid credentials verified against Supabase.
+ * Admin can ONLY log in with valid credentials verified against Supabase Auth.
+ * Avoids calling auth.admin.listUsers() or extra table queries to minimize Supabase usage.
  */
 export async function verifyAdminCredentials(
   identifier: string,
@@ -152,14 +116,13 @@ export async function verifyAdminCredentials(
     };
   }
 
-  const targetEmail = await resolveSupabaseEmail(cleanId, adminClient);
   const client = anonClient || adminClient;
 
-  // Strategy 1: Supabase Built-in Auth (Email + Password)
+  // Supabase Built-in Auth (Email + Password)
   if (client) {
     try {
       const { data, error } = await client.auth.signInWithPassword({
-        email: targetEmail,
+        email: cleanId,
         password: password,
       });
 
@@ -173,30 +136,6 @@ export async function verifyAdminCredentials(
       }
     } catch (err: any) {
       console.warn("Supabase auth exception:", err?.message || err);
-    }
-  }
-
-  // Strategy 2: Supabase custom admin_users table (if created in Supabase DB)
-  if (adminClient) {
-    try {
-      const { data, error } = await adminClient
-        .from("admin_users")
-        .select("username, password")
-        .ilike("email", cleanId)
-        .limit(1)
-        .maybeSingle();
-
-      if (!error && data) {
-        const expectedPassword = data.password;
-        if (
-          password === expectedPassword ||
-          hashPassword(password, ADMIN_SALT) === expectedPassword
-        ) {
-          return { success: true, username: data.username || cleanId };
-        }
-      }
-    } catch {
-      // Table does not exist
     }
   }
 
