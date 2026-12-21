@@ -121,6 +121,34 @@ export const getAdminRSVPs = createServerFn({ method: "POST" })
     }
 
     try {
+      const { getEnv } = await import("./env");
+      const srKey = ((await getEnv("SUPABASE_SERVICE_ROLE_KEY")) || (await getEnv("SERVICE_ROLE_KEY")) || "").trim();
+      if (!srKey) {
+        return {
+          success: false,
+          error: "SERVICE_ROLE_KEY is missing in server environment variables. Add it in Cloudflare Worker Variables & Secrets.",
+          rsvps: [],
+          stats: { total: 0, accepting: 0, declining: 0, totalConfirmedAttendees: 0 },
+        };
+      }
+      // Check JWT role claim locally so an accidentally pasted anon key is caught immediately
+      const parts = srKey.split(".");
+      if (parts.length === 3 && parts[1]) {
+        try {
+          const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf-8"));
+          if (payload?.role && payload.role !== "service_role") {
+            return {
+              success: false,
+              error: `SERVICE_ROLE_KEY has role "${payload.role}" instead of "service_role". Please paste the service_role secret key from Supabase Project Settings → API.`,
+              rsvps: [],
+              stats: { total: 0, accepting: 0, declining: 0, totalConfirmedAttendees: 0 },
+            };
+          }
+        } catch {
+          // ignore non-JWT format
+        }
+      }
+
       const rsvps = await getAllRSVPs();
       const stats = computeRSVPStats(rsvps);
       return {
@@ -132,7 +160,7 @@ export const getAdminRSVPs = createServerFn({ method: "POST" })
       console.error("getAdminRSVPs error:", err);
       return {
         success: false,
-        error: "Failed to load RSVP data.",
+        error: err?.message || "Failed to load RSVP data.",
         rsvps: [],
         stats: { total: 0, accepting: 0, declining: 0, totalConfirmedAttendees: 0 },
       };

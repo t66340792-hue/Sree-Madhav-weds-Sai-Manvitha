@@ -30,6 +30,7 @@ function AdminDashboardPage() {
   const [adminUser, setAdminUser] = useState<string>("Host Admin");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [rsvps, setRsvps] = useState<RSVPRecord[]>([]);
   const [stats, setStats] = useState<RSVPStats>({
@@ -69,6 +70,7 @@ function AdminDashboardPage() {
 
   const loadData = async (activeToken: string) => {
     setRefreshing(true);
+    setLoadError(null);
     try {
       const auth = await verifyAdmin({ data: activeToken });
       if (!auth.authenticated) {
@@ -82,11 +84,11 @@ function AdminDashboardPage() {
         setRsvps(res.rsvps || []);
         setStats(res.stats || { total: 0, accepting: 0, declining: 0, totalConfirmedAttendees: 0 });
       } else {
-        localStorage.removeItem("bossman_admin_token");
-        navigate({ to: "/" });
+        setLoadError(res.error || "Failed to load RSVP data.");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Dashboard load error:", err);
+      setLoadError(err?.message || "Failed to load RSVP data.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -252,6 +254,12 @@ function AdminDashboardPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-8 pt-8">
+        {loadError && (
+          <div className="mb-6 p-4 rounded-2xl bg-red-50 border-2 border-red-300 text-red-800 text-sm font-medium">
+            {loadError}
+          </div>
+        )}
+
         {/* ── Summary Stats Cards ─────────────────────────────────────────── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6">
           {/* Total Responses */}
