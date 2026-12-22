@@ -9,8 +9,9 @@ interface SectionOneIntroProps {
 
 export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
   const [hasStarted, setHasStarted] = useState(false);
-  const [isVideoReady, setIsVideoReady] = useState(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [isVideoFinished, setIsVideoFinished] = useState(false);
+  const [playbackBlocked, setPlaybackBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -21,12 +22,10 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
       vid.defaultMuted = true;
       vid.muted = true;
       vid.playsInline = true;
+      vid.setAttribute("muted", "");
       vid.setAttribute("playsinline", "true");
       vid.setAttribute("webkit-playsinline", "true");
       vid.setAttribute("x5-playsinline", "true");
-      if (vid.readyState >= 3) {
-        setIsVideoReady(true);
-      }
     }
   }, []);
 
@@ -51,29 +50,52 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
 
   if (!clips.one) return null;
 
-  const handleOpenInvitation = () => {
-    setHasStarted(true);
-    onOpen?.();
-
+  const startIntroPlayback = () => {
     // 1. Start background music immediately within user tap event
     const bgAudio = document.getElementById("wedding-bg-music") as HTMLAudioElement | null;
-    if (bgAudio) {
-      bgAudio.volume = 0.85;
-      bgAudio.play().catch((err) => {
-        console.warn("Background music play failed:", err);
-      });
+    if (bgAudio && bgAudio.paused) {
+      bgAudio.muted = false;
+      bgAudio.defaultMuted = false;
+      const audioPromise = bgAudio.play();
+      if (audioPromise !== undefined) {
+        audioPromise.catch((err) => {
+          console.warn("Background music play failed:", err);
+        });
+      }
     }
 
     // 2. Play 1-vid strictly MUTED and ONLY ONCE
     if (videoRef.current) {
       const vid = videoRef.current;
-      vid.currentTime = 0;
       vid.defaultMuted = true;
       vid.muted = true;
-      vid.play().catch((err) => {
-        console.warn("Video 1 playback error:", err);
-      });
+      vid.playsInline = true;
+      if (vid.readyState >= 1 && vid.currentTime > 0 && !isVideoPlaying) {
+        vid.currentTime = 0;
+      }
+      const playPromise = vid.play();
+      if (playPromise !== undefined) {
+        playPromise
+          .then(() => {
+            setPlaybackBlocked(false);
+            setIsVideoPlaying(true);
+          })
+          .catch((err) => {
+            console.warn("Video 1 playback error:", err);
+            setPlaybackBlocked(true);
+            // Never trap the guest if iOS Low Power Mode or browser blocks video playback
+            onFinish?.();
+          });
+      }
+    } else {
+      onFinish?.();
     }
+  };
+
+  const handleOpenInvitation = () => {
+    setHasStarted(true);
+    onOpen?.();
+    startIntroPlayback();
   };
 
   const handleVideoEnded = () => {
@@ -88,6 +110,9 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
   const handleTimeUpdate = () => {
     const vid = videoRef.current;
     if (!vid || isVideoFinished) return;
+    if (!isVideoPlaying && vid.currentTime > 0.05) {
+      setIsVideoPlaying(true);
+    }
     if (vid.duration && !isNaN(vid.duration) && vid.duration > 1) {
       if (vid.currentTime >= vid.duration - 0.15) {
         handleVideoEnded();
@@ -103,12 +128,12 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
     >
       {/* Mobile & Tablet-friendly container: full-bleed on mobile, aspect-fitted with zero cropping on tablet/desktop */}
       <div className="relative w-full h-full max-w-[480px] sm:max-w-[560px] md:max-w-[620px] flex items-center justify-center overflow-hidden bg-[#F9F7DE]">
-        {/* Loading & cover image using image1.jpeg until guest taps to start 1v */}
+        {/* Cover image using image1.jpeg until 1v actually starts rendering frames */}
         <img
           src="/image1.jpeg"
           alt="Sree Madhav & Sai Manvitha Wedding Invitation"
           className={`absolute inset-0 w-full h-full object-cover md:object-contain z-10 pointer-events-none transition-opacity duration-500 ${
-            hasStarted ? "opacity-0" : "opacity-100"
+            isVideoPlaying ? "opacity-0" : "opacity-100"
           }`}
         />
 
@@ -120,23 +145,28 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
           playsInline
           webkit-playsinline="true"
           x5-playsinline="true"
-          preload="auto"
-          onLoadedData={() => setIsVideoReady(true)}
-          onCanPlay={() => setIsVideoReady(true)}
+          x5-video-player-type="h5"
+          preload="metadata"
+          onPlaying={() => {
+            setIsVideoPlaying(true);
+            setPlaybackBlocked(false);
+          }}
           onTimeUpdate={handleTimeUpdate}
           onEnded={handleVideoEnded}
+          onError={handleVideoEnded}
           className="w-full h-full object-cover md:object-contain block pointer-events-none"
         />
 
-        {/* Tap to Open Button at the bottom of 1v — visible only after 1v finishes loading */}
+        {/* Tap to Open Button — always interactive immediately on mobile/iOS Safari without waiting for preload */}
         <div
           className={`absolute inset-0 flex items-end justify-center pb-10 sm:pb-14 px-6 z-20 transition-all duration-700 ${
-            !isVideoReady || hasStarted
+            hasStarted
               ? "opacity-0 translate-y-3 pointer-events-none"
               : "opacity-100 translate-y-0 pointer-events-auto"
           }`}
         >
           <button
+            type="button"
             onClick={handleOpenInvitation}
             className="group relative w-auto py-3.5 sm:py-4 px-8 sm:px-10 rounded-full border-[1.5px] border-[#fff5db] shadow-[0_12px_40px_rgba(0,0,0,0.7),inset_0_1px_1px_rgba(255,255,255,0.4)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center cursor-pointer select-none"
             style={{
@@ -149,8 +179,21 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
           </button>
         </div>
 
-        {/* Scroll Down Hint shown once 1-vid finishes — informs guest they can scroll down */}
-        {isVideoFinished && (
+        {/* Fallback Tap to Play if mobile Low Power Mode blocked video after opening */}
+        {hasStarted && playbackBlocked && !isVideoPlaying && (
+          <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-auto">
+            <button
+              type="button"
+              onClick={startIntroPlayback}
+              className="py-3 px-6 rounded-full bg-black/75 border border-[#d4af37]/80 text-[#ffd700] font-serif text-xs uppercase tracking-[0.2em] shadow-xl active:scale-95 transition-transform"
+            >
+              Tap to Play Video
+            </button>
+          </div>
+        )}
+
+        {/* Scroll Down Hint shown once 1-vid finishes or if scroll unlocked */}
+        {(isVideoFinished || playbackBlocked) && (
           <div className="absolute bottom-6 inset-x-0 z-30 flex flex-col items-center text-white animate-bounce pointer-events-none transition-all duration-700">
             <span className="text-xs uppercase tracking-[0.25em] font-semibold text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] text-white">
               Scroll Down

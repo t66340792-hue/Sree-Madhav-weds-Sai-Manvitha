@@ -8,6 +8,7 @@ interface BackgroundMusicProps {
 export function BackgroundMusic({ hasStarted }: BackgroundMusicProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const userPausedRef = useRef(false);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -17,24 +18,38 @@ export function BackgroundMusic({ hasStarted }: BackgroundMusicProps) {
     const handlePause = () => setIsPlaying(false);
 
     audio.addEventListener("play", handlePlay);
+    audio.addEventListener("playing", handlePlay);
     audio.addEventListener("pause", handlePause);
+    audio.addEventListener("ended", handlePause);
 
     return () => {
       audio.removeEventListener("play", handlePlay);
+      audio.removeEventListener("playing", handlePlay);
       audio.removeEventListener("pause", handlePause);
+      audio.removeEventListener("ended", handlePause);
     };
   }, []);
 
-  // When guest taps "Tap to Open Invitation", start background music
+  // Fallback for mobile browsers: if audio failed to start on initial tap,
+  // unlock it on the very next user gesture unless the user explicitly paused it.
   useEffect(() => {
-    if (hasStarted && audioRef.current) {
-      if (audioRef.current.paused) {
-        audioRef.current.volume = 0.85;
-        audioRef.current.play().catch((err) => {
-          console.warn("Background music autoplay waiting for user interaction:", err);
-        });
-      }
-    }
+    if (!hasStarted) return;
+
+    const unlockAudioOnGesture = () => {
+      const audio = audioRef.current;
+      if (!audio || userPausedRef.current || !audio.paused) return;
+      audio.muted = false;
+      audio.defaultMuted = false;
+      audio.play().then(() => setIsPlaying(true)).catch(() => {});
+    };
+
+    window.addEventListener("touchend", unlockAudioOnGesture, { passive: true });
+    window.addEventListener("click", unlockAudioOnGesture, { passive: true });
+
+    return () => {
+      window.removeEventListener("touchend", unlockAudioOnGesture);
+      window.removeEventListener("click", unlockAudioOnGesture);
+    };
   }, [hasStarted]);
 
   const toggleMusic = (e: React.MouseEvent) => {
@@ -43,9 +58,12 @@ export function BackgroundMusic({ hasStarted }: BackgroundMusicProps) {
     if (!audio) return;
 
     if (audio.paused) {
-      audio.volume = 0.85;
+      userPausedRef.current = false;
+      audio.muted = false;
+      audio.defaultMuted = false;
       audio.play().then(() => setIsPlaying(true)).catch(() => {});
     } else {
+      userPausedRef.current = true;
       audio.pause();
       setIsPlaying(false);
     }
