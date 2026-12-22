@@ -20,7 +20,7 @@ const venueList = [
   },
   {
     title: "Muhurtham",
-    dateTime: "Tuesday, 24th February 2027 • 11:40 AM Onwards",
+    dateTime: "Wednesday, 24th February 2027 • 11:40 AM Onwards",
     venue: "The Bliss Signature Hall",
     address: "4381 US-377, Aubrey, TX 76227",
     note: "Breakfast & Lunch Follows • Dress: Traditional Wear",
