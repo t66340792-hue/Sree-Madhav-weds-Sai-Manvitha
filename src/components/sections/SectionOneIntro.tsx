@@ -3,16 +3,18 @@ import { clips } from "@/config/wedding";
 import { Sparkles, ChevronDown } from "lucide-react";
 
 interface SectionOneIntroProps {
+  canScroll?: boolean;
   onOpen?: () => void;
   onFinish?: () => void;
 }
 
-export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
+export function SectionOneIntro({ canScroll = false, onOpen, onFinish }: SectionOneIntroProps) {
   const [hasStarted, setHasStarted] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [isVideoFinished, setIsVideoFinished] = useState(false);
   const [playbackBlocked, setPlaybackBlocked] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -29,24 +31,42 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
     }
   }, []);
 
-  // When scrolled away, pause 1-vid to save GPU resources
+  // Play 1v whenever the guest is viewing 1v (after Tap to Open) and pause when scrolled away, matching 2v-5v
   useEffect(() => {
     const vid = videoRef.current;
-    if (!vid) return;
+    const section = sectionRef.current;
+    if (!vid || !section || !hasStarted) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (!entry?.isIntersecting && !vid.paused) {
+        if (entry?.isIntersecting) {
+          if (!isVideoFinished && vid.paused) {
+            vid.defaultMuted = true;
+            vid.muted = true;
+            vid.playsInline = true;
+            const playPromise = vid.play();
+            if (playPromise !== undefined) {
+              playPromise
+                .then(() => {
+                  setPlaybackBlocked(false);
+                  setIsVideoPlaying(true);
+                })
+                .catch(() => {
+                  setPlaybackBlocked(true);
+                });
+            }
+          }
+        } else if (!vid.paused) {
           vid.pause();
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.4 }
     );
 
-    observer.observe(vid);
+    observer.observe(section);
     return () => observer.disconnect();
-  }, []);
+  }, [hasStarted, isVideoFinished]);
 
   if (!clips.one) return null;
 
@@ -123,6 +143,7 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
   return (
     <section
       id="home"
+      ref={sectionRef}
       className="relative w-full h-[100svh] min-h-[100svh] bg-[#F9F7DE] flex items-center justify-center select-none overflow-hidden"
       style={{ overflowAnchor: "none" }}
     >
@@ -192,8 +213,8 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
           </div>
         )}
 
-        {/* Scroll Down Hint shown as soon as guest clicks Tap to Open */}
-        {hasStarted && (
+        {/* Scroll Down Hint shown once scrolling unlocks (4s after Tap to Open) */}
+        {canScroll && (
           <div className="absolute bottom-6 inset-x-0 z-30 flex flex-col items-center text-white animate-bounce pointer-events-none transition-all duration-700">
             <span className="text-xs uppercase tracking-[0.25em] font-semibold text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] text-white">
               Scroll Down

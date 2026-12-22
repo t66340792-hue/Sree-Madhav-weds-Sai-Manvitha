@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const [hasStartedIntro, setHasStartedIntro] = useState(false);
-  const [hasFinishedIntro, setHasFinishedIntro] = useState(false);
+  const [canScroll, setCanScroll] = useState(false);
 
   // Guarantee that on every fresh load or page refresh, it starts strictly from 0 (1-vid and Tap to Open)
   useEffect(() => {
@@ -50,9 +50,20 @@ function Index() {
     };
   }, []);
 
-  // Strictly lock scrolling from page load until guest clicks "Tap to Open"
+  // Unlock scrolling 4 seconds after the guest taps "Tap to Open"
   useEffect(() => {
-    if (!hasStartedIntro) {
+    if (!hasStartedIntro || canScroll) return;
+
+    const timer = window.setTimeout(() => {
+      setCanScroll(true);
+    }, 4000);
+
+    return () => window.clearTimeout(timer);
+  }, [hasStartedIntro, canScroll]);
+
+  // Strictly lock scrolling from page load until 4s after "Tap to Open"
+  useEffect(() => {
+    if (!canScroll) {
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
       document.body.style.touchAction = "none";
@@ -68,10 +79,10 @@ function Index() {
       document.documentElement.style.overflow = "";
       document.body.style.touchAction = "";
     };
-  }, [hasStartedIntro]);
+  }, [canScroll]);
 
   const handleVideoOneFinish = () => {
-    setHasFinishedIntro(true);
+    setCanScroll(true);
   };
 
   return (
@@ -80,14 +91,15 @@ function Index() {
       <BackgroundMusic hasStarted={hasStartedIntro} />
 
       {/* Rose Petals Showering Gracefully Across Entire Website — subtle, elegant quantity */}
-      <RosePetalsShower active={hasStartedIntro || hasFinishedIntro} count={16} />
+      <RosePetalsShower active={canScroll} count={16} />
 
       {/* Floating Section Navigation (removed on 1v, visible only after scrolling into celebration events) */}
-      <Navigation hasFinishedIntro={hasStartedIntro || hasFinishedIntro} />
+      <Navigation hasFinishedIntro={canScroll} />
 
       <main className="w-full flex flex-col">
-        {/* 1. Website Opening – 1v with "Tap to Open" (strictly muted, plays once, unlocks scroll on finish) */}
+        {/* 1. Website Opening – 1v with "Tap to Open" (strictly muted, plays when in view, unlocks scroll 4s after tap) */}
         <SectionOneIntro
+          canScroll={canScroll}
           onOpen={() => setHasStartedIntro(true)}
           onFinish={handleVideoOneFinish}
         />
