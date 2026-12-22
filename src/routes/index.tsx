@@ -50,10 +50,9 @@ function Index() {
     };
   }, []);
 
-  // Strictly lock scrolling from page load until 1-vid finishes playing!
-  // User cannot scroll past 1-vid until they tap "Tap to Open" and 1-vid finishes.
+  // Strictly lock scrolling from page load until guest clicks "Tap to Open"
   useEffect(() => {
-    if (!hasFinishedIntro) {
+    if (!hasStartedIntro) {
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
       document.body.style.touchAction = "none";
@@ -69,7 +68,7 @@ function Index() {
       document.documentElement.style.overflow = "";
       document.body.style.touchAction = "";
     };
-  }, [hasFinishedIntro]);
+  }, [hasStartedIntro]);
 
   const handleVideoOneFinish = () => {
     setHasFinishedIntro(true);
@@ -81,10 +80,10 @@ function Index() {
       <BackgroundMusic hasStarted={hasStartedIntro} />
 
       {/* Rose Petals Showering Gracefully Across Entire Website — subtle, elegant quantity */}
-      <RosePetalsShower active={hasFinishedIntro} count={16} />
+      <RosePetalsShower active={hasStartedIntro || hasFinishedIntro} count={16} />
 
       {/* Floating Section Navigation (removed on 1v, visible only after scrolling into celebration events) */}
-      <Navigation hasFinishedIntro={hasFinishedIntro} />
+      <Navigation hasFinishedIntro={hasStartedIntro || hasFinishedIntro} />
 
       <main className="w-full flex flex-col">
         {/* 1. Website Opening – 1v with "Tap to Open" (strictly muted, plays once, unlocks scroll on finish) */}

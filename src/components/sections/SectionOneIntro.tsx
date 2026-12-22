@@ -192,8 +192,8 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
           </div>
         )}
 
-        {/* Scroll Down Hint shown once 1-vid finishes or if scroll unlocked */}
-        {(isVideoFinished || playbackBlocked) && (
+        {/* Scroll Down Hint shown as soon as guest clicks Tap to Open */}
+        {hasStarted && (
           <div className="absolute bottom-6 inset-x-0 z-30 flex flex-col items-center text-white animate-bounce pointer-events-none transition-all duration-700">
             <span className="text-xs uppercase tracking-[0.25em] font-semibold text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] text-white">
               Scroll Down
