@@ -15,7 +15,7 @@ export function SectionOneIntro({ onOpen, onFinish }: SectionOneIntroProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    window.scrollTo(0, 0);
 
     if (videoRef.current) {
       const vid = videoRef.current;

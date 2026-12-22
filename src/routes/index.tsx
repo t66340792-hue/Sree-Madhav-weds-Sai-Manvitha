@@ -32,7 +32,7 @@ function Index() {
     }
 
     // 3. Immediately reset scroll position to the top
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    window.scrollTo(0, 0);
 
     // Secondary reset after render to overcome any browser race conditions
     const rafId = requestAnimationFrame(() => {
