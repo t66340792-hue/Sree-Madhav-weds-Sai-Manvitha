@@ -16,7 +16,7 @@ export const weddingData = {
   
   // Main Wedding Ceremony Date & Time (for Countdown — Muhurtham 24th Feb 2027, 11:40 AM CST)
   weddingDate: "2027-02-24T11:40:00-06:00",
-  displayWeddingDate: "Tuesday, 24th February 2027",
+  displayWeddingDate: "Wednesday, 24th February 2027",
   weddingTime: "11:40 AM Onwards • Breakfast & Lunch Follows",
   
   // Main Wedding Venue
